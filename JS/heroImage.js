@@ -15,6 +15,18 @@ document.addEventListener("DOMContentLoaded", () => {
   let animationStartTime = null;
   let loadAnimationDone = false;
 
+  // Reduced effects mode (respects OS preference or FX Studio toggle)
+  let reducedEffectsMode =
+    window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Helper to notify the Hint Pills when the user interacts with #heroImage
+  const markHeroHint = (type) => {
+    document.dispatchEvent(
+      new CustomEvent("fx:hero-interaction", { detail: { type } })
+    );
+  };
+
   // Drag-related variables for reverse (clear -> scatter) animation
   let isDragging = false;
   let dragStart = { x: 0, y: 0 };
@@ -364,6 +376,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (waveAnimations.length > 5) {
         waveAnimations.shift();
       }
+      markHeroHint("click");
     });
 
     canvas.addEventListener("mousedown", (e) => {
@@ -385,6 +398,7 @@ document.addEventListener("DOMContentLoaded", () => {
         currentDragDelta = { x: dx, y: dy };
         const dragDistance = Math.sqrt(dx * dx + dy * dy);
         currentDragProgress = Math.min(1, dragDistance / dragThreshold);
+        if (currentDragProgress > 0.08) markHeroHint("drag");
       }
       // Update mouse position for tilt and magnetic effects
       const rect = canvas.getBoundingClientRect();
@@ -405,6 +419,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!isDragging && loadAnimationDone) {
         isMagneticActive = true;
         spotlightActive = true;
+        markHeroHint("hover");
         // Snap spotlight on first activation to avoid sweeping from (0,0)
         if (spotlightX === 0 && spotlightY === 0) {
           spotlightX = mouseWorldX;
@@ -490,6 +505,7 @@ document.addEventListener("DOMContentLoaded", () => {
       currentDragDelta = { x: dx, y: dy };
       const dragDistance = Math.sqrt(dx * dx + dy * dy);
       currentDragProgress = Math.min(1, dragDistance / dragThreshold);
+      if (isDragging && currentDragProgress > 0.08) markHeroHint("drag");
       // Update mouse position for tilt
       const rect = canvas.getBoundingClientRect();
       mouseX = ((touch.clientX - rect.left) / rect.width) * 2 - 1;
@@ -628,6 +644,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // After load animation is done, handle all effects
+    if (loadAnimationDone && reducedEffectsMode) {
+      renderer.render(scene, camera);
+      return; // Stop continuous rAF loop in Reduced Effects mode once assembled
+    }
+
     if (loadAnimationDone) {
       // Start with target positions
       for (let i = 0; i < currentPositions.length; i++) {
@@ -881,6 +902,64 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Schedule the next frame only while we're allowed to animate.
     start();
+  };
+
+  // Re-scatter and replay the signature swirl-in reassembly animation
+  const reassembleParticles = () => {
+    if (!points || !targetPositions || !startPositions || !currentPositions) return;
+
+    const scatterRange = 500 * imageScale;
+    for (let i = 0; i < targetPositions.length; i += 3) {
+      // Give a fresh radial/3D burst around each particle's target position
+      const angle = Math.random() * Math.PI * 2;
+      const radius = (0.25 + Math.random() * 0.75) * scatterRange;
+      startPositions[i] = targetPositions[i] + Math.cos(angle) * radius;
+      startPositions[i + 1] = targetPositions[i + 1] + Math.sin(angle) * radius;
+      startPositions[i + 2] =
+        targetPositions[i + 2] + (Math.random() - 0.5) * scatterRange;
+
+      currentPositions[i] = startPositions[i];
+      currentPositions[i + 1] = startPositions[i + 1];
+      currentPositions[i + 2] = startPositions[i + 2];
+
+      if (velocities) {
+        velocities[i] = 0;
+        velocities[i + 1] = 0;
+        velocities[i + 2] = 0;
+      }
+    }
+
+    waveAnimations = [];
+    isDragging = false;
+    dragReleaseAnimating = false;
+    currentDragDelta = { x: 0, y: 0 };
+    currentDragProgress = 0;
+    loadAnimationDone = false;
+    animationStartTime = performance.now();
+
+    start();
+  };
+
+  // Expose API for the Reassemble button & FX Studio
+  window.HeroFX = {
+    reassemble: reassembleParticles,
+    setReducedEffects(reduced) {
+      reducedEffectsMode = Boolean(reduced);
+      if (reducedEffectsMode && points && originalColors) {
+        // Snap particles cleanly to target positions & full natural color
+        currentPositions.set(targetPositions);
+        points.geometry.attributes.position.array.set(currentPositions);
+        points.geometry.attributes.position.needsUpdate = true;
+
+        applyNaturalColorEnhancement(0.65);
+        points.geometry.attributes.color.array.set(currentColors);
+        points.geometry.attributes.color.needsUpdate = true;
+        points.rotation.set(0, 0, 0);
+        renderer.render(scene, camera);
+      } else {
+        start();
+      }
+    },
   };
 
   init();

@@ -1,0 +1,484 @@
+// ======================
+// Ghost cursor canvas
+// ======================
+
+#ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  z-index: 10000;
+  pointer-events: none;
+  transform: translateZ(0);
+  contain: strict;
+}
+
+// ======================
+// lil-gui (Hidden unless unlocked from FX Studio)
+// ======================
+.lil-gui {
+  display: none !important;
+}
+
+html[data-fx-gui="visible"] .lil-gui.root {
+  display: block !important;
+  top: 76px !important;
+  right: 2.2rem !important;
+  z-index: 1001 !important;
+  border-radius: $radius-sm;
+  overflow: hidden;
+  box-shadow: 0 10px 28px var(--glass-shadow);
+}
+
+// Atmosphere & Reduced FX state hooks
+html[data-fx-atmosphere="off"],
+html[data-fx-reduced="true"] {
+  .panel__main .particles-js-canvas-el,
+  .panel__main .clouds {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition: opacity $dur-mid $ease-standard;
+  }
+
+  .panel__main .clouds .cloud {
+    animation-play-state: paused !important;
+  }
+}
+
+html[data-fx-ghost="off"],
+html[data-fx-reduced="true"] {
+  #ghost {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition: opacity $dur-mid $ease-standard;
+  }
+}
+
+// ======================
+// Atmosphere Weather & Wind State Hooks
+// ======================
+
+// Keep true colors + depth shadow for Autumn Leaves (prevents light-mode invert)
+html[data-fx-weather="leaves"] {
+  --snow-filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.35));
+}
+
+// Bioluminescent glow for Forest Fireflies
+html[data-fx-weather="fireflies"] {
+  --snow-filter: drop-shadow(0 0 6px rgba(253, 224, 71, 0.85));
+}
+
+// Theme-adaptive rain atmosphere + storm clouds
+html[data-fx-weather="rain"] {
+  --snow-filter: var(--rain-filter);
+  .panel__main .clouds .cloud {
+    opacity: 0.85;
+  }
+}
+
+html[data-theme="light"][data-fx-weather="rain"] {
+  .panel__main .clouds .cloud {
+    opacity: 0.52;
+  }
+}
+
+// Accelerate cloud drift when Wind Physics is set to "Gale"
+html[data-fx-wind="gale"] {
+  .panel__main .clouds .cloud {
+    @for $i from 1 through 4 {
+      &:nth-child(#{$i}) {
+        animation-duration: $i * 22s;
+      }
+    }
+  }
+}
+
+// Subtle lightning flash on background click during Rain mode
+.panel__main.is-lightning::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 10%,
+    var(--rain-lightning, rgba(203, 219, 236, 0.28)),
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: 0;
+  animation: fx-lightning-flash 0.55s ease-out forwards;
+}
+
+@keyframes fx-lightning-flash {
+  0%,
+  30% {
+    opacity: 1;
+  }
+  15% {
+    opacity: 0.15;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+// ======================
+// FX / Shader Studio Popover
+// ======================
+.fx-studio {
+  position: fixed;
+  top: 20px;
+  right: calc(2.2rem + 54px);
+  z-index: 1000;
+  font-family: $font1;
+  @media (max-width: 768px) {
+    top: 14px;
+    right: calc(14px + 46px);
+  }
+  &__trigger {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--glass-border);
+    background: var(--bg-surface);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 6px 16px var(--glass-shadow);
+    color: var(--accent);
+    cursor: pointer;
+    @include flex-layout(row, center, center);
+    padding: 0;
+    transition:
+      background 0.4s ease,
+      border-color 0.4s ease,
+      box-shadow 0.3s ease,
+      transform 0.2s ease;
+    svg {
+      width: 20px;
+      height: 20px;
+      filter: drop-shadow(0 0 5px rgba($blurple, 0.45));
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    &:hover,
+    &[aria-expanded="true"] {
+      transform: scale(1.08);
+      border-color: var(--accent);
+      box-shadow: 0 6px 20px var(--glass-shadow);
+      svg {
+        transform: rotate(24deg) scale(1.05);
+      }
+    }
+    &:active {
+      transform: scale(0.95);
+    }
+    @media (max-width: 768px) {
+      width: 38px;
+      height: 38px;
+      svg {
+        width: 17px;
+        height: 17px;
+      }
+    }
+    &[data-title]::after {
+      top: calc(100% + 8px);
+      font-size: 11px;
+    }
+    &:hover::after,
+    &:focus-visible::after {
+      opacity: 1;
+      transform: translate(-50%, 0) scale3d(1, 1, 1);
+    }
+    &[aria-expanded="true"]::after {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: translate(-50%, 6px) scale3d(0.2, 0.2, 1) !important;
+    }
+  }
+  &__popover {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 276px;
+    padding: 14px 16px;
+    border-radius: $radius-lg;
+    @include glass-panel(20px, 140%);
+    color: var(--text-primary);
+    box-shadow: 0 16px 38px var(--glass-shadow);
+    transform-origin: top right;
+    animation: fx-popover-in $dur-fast $ease-soft;
+    &[hidden] {
+      display: none !important;
+    }
+    @media (max-width: 480px) {
+      right: -46px;
+      width: min(276px, calc(100vw - 28px));
+    }
+  }
+  &__header {
+    @include flex-layout(row, space-between, center);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--glass-border);
+  }
+  &__title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--text-primary);
+  }
+  &__badge {
+    font-size: 0.68rem;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba($blurple, 0.18);
+    border: 1px solid rgba($blurple, 0.4);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  &__row {
+    @include flex-layout(row, space-between, center);
+    padding: 6px 0;
+    gap: 10px;
+  }
+  &__label {
+    @include flex-layout(column, "", flex-start);
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    small {
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+  }
+  // Custom pill toggle switch (uses ::before for knob so ::after can render data-title tooltip)
+  &__switch {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 38px;
+    height: 21px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.28);
+    border: 1px solid var(--glass-border);
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition:
+      background $dur-fast $ease-standard,
+      border-color $dur-fast $ease-standard;
+    &::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      transition: transform $dur-fast $ease-bouncy;
+    }
+    &:checked {
+      background: linear-gradient(135deg, var(--accent), var(--accent-purple));
+      border-color: transparent;
+      &::before {
+        transform: translateX(17px);
+      }
+    }
+  }
+  &__group {
+    margin-top: 6px;
+    padding: 9px 10px;
+    border-radius: $radius-md;
+    background: rgba(0, 0, 0, 0.14);
+    border: 1px solid var(--glass-border);
+    transition: opacity $dur-fast $ease-standard;
+    [data-theme="light"] & {
+      background: rgba(15, 23, 42, 0.04);
+    }
+    &.is-disabled {
+      opacity: 0.42;
+      pointer-events: none;
+    }
+  }
+  &__subhead {
+    @include flex-layout(row, space-between, center);
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+  }
+  &__style-pills {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--glass-border);
+    .fx-style-btn {
+      position: relative;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all $dur-fast $ease-standard;
+      &.is-active {
+        background: var(--accent);
+        color: #fff;
+      }
+    }
+  }
+  &__presets {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    .fx-preset {
+      position: relative;
+      @include flex-layout(row, flex-start, center);
+      gap: 7px;
+      padding: 5px 8px;
+      border-radius: $radius-sm;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all $dur-fast $ease-standard;
+      &__swatch {
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        background: var(--swatch-main);
+        border: 2px solid var(--swatch-border);
+        box-shadow: 0 0 6px var(--swatch-border);
+        flex-shrink: 0;
+      }
+      &:hover {
+        border-color: var(--accent);
+        transform: translateY(-1px);
+      }
+      &.is-active {
+        border-color: var(--accent);
+        background: rgba($blurple, 0.18);
+        box-shadow: 0 0 0 1px var(--accent) inset;
+      }
+    }
+  }
+  &__divider {
+    border: 0;
+    border-top: 1px solid var(--glass-border);
+    margin: 10px 0 6px;
+  }
+  &__footer {
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--glass-border);
+  }
+  &__link-btn {
+    position: relative;
+    width: 100%;
+    @include flex-layout(row, space-between, center);
+    background: transparent;
+    border: 0;
+    padding: 3px 2px;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.72rem;
+    cursor: pointer;
+    transition: color $dur-fast $ease-standard;
+    &:hover,
+    &.is-active {
+      color: var(--accent);
+    }
+  }
+
+  // Shared tooltip style for all buttons & switches inside the popover
+  // Matches .fx-studio__trigger tooltip styling
+  .fx-style-btn,
+  .fx-preset,
+  &__link-btn,
+  &__switch {
+    &[data-title]::after {
+      bottom: calc(100% + 1.5rem);
+      color: var(--text-primary);
+      font-size: 12px;
+    }
+    &:hover,
+    &:focus-visible {
+      z-index: 30;
+    }
+    &:hover[data-title]::after,
+    &:focus-visible[data-title]::after {
+      opacity: 1;
+      transform: translate(-50%, 0) scale3d(1, 1, 1);
+    }
+  }
+
+  // Anchor right-side buttons' tooltips to their right edge so long tooltips
+  // never overflow off the right side of the viewport
+  .fx-style-btn,
+  .fx-preset:nth-child(even),
+  &__switch {
+    &[data-title]::after {
+      left: auto;
+      right: 0;
+      transform: translate(0, 6px) scale3d(0.2, 0.2, 1);
+    }
+    &:hover[data-title]::after,
+    &:focus-visible[data-title]::after {
+      transform: translate(0, 0) scale3d(1, 1, 1);
+    }
+  }
+}
+@keyframes fx-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+// ======================
+// Weather & Theme Atmosphere Polish
+// ======================
+
+// Keep original --snow-filter for Snow, and disable filter inversion for Leaves, Rain & Fireflies
+html[data-fx-weather="leaves"] #bg-js,
+html[data-fx-weather="rain"] #bg-js,
+html[data-fx-weather="fireflies"] #bg-js {
+  filter: none !important;
+}
+
+// Realistic double-pulse sheet lightning flash when clicking in Rain mode
+.panel__main.is-lightning {
+  animation: fx-thunder-flash 0.65s ease-out;
+}
+
+@keyframes fx-thunder-flash {
+  0% {
+    filter: brightness(1);
+  }
+  12% {
+    filter: brightness(1.55) contrast(1.08);
+  }
+  24% {
+    filter: brightness(1.05);
+  }
+  38% {
+    filter: brightness(1.85) saturate(1.15);
+  }
+  100% {
+    filter: brightness(1);
+  }
+}

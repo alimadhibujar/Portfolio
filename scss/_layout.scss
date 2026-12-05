@@ -1,0 +1,130 @@
+// ======================
+// Layout
+// ======================
+
+.panel__main {
+  display: flex;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--bg-primary);
+  background-image: var(--bg-gradient), url(img/bgImg.webp);
+  background-repeat: no-repeat;
+  background-size: cover;
+  height: 100dvh;
+  width: 100vw;
+  border-radius: $radius-md;
+  background-blend-mode: var(--bg-blend-mode, normal);
+  transition: background-color $dur-slow $ease-standard;
+  isolation: isolate;
+
+  .particles-js-canvas-el {
+    pointer-events: none;
+    filter: var(--snow-filter);
+    transition: filter $dur-slow $ease-standard;
+  }
+
+  // Clouds
+  .clouds {
+    @include position(absolute, $top: -5%, $left: 0);
+    width: 100%;
+    mix-blend-mode: overlay;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+
+    .cloud {
+      position: absolute;
+      filter: blur(3px);
+      opacity: 0.7;
+      will-change: transform;
+      animation: clouds-move linear infinite;
+
+      @for $i from 1 through 4 {
+        &:nth-child(#{$i}) {
+          animation-duration: $i * 60s;
+          animation-delay: -4s;
+        }
+      }
+    }
+  }
+
+  // Light mode cloud adjustments
+  [data-theme="light"] & .clouds {
+    mix-blend-mode: multiply;
+
+    .cloud {
+      opacity: 0.3;
+      filter: invert(1) blur(3px);
+    }
+  }
+}
+
+@keyframes clouds-move {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(200%);
+  }
+}
+
+
+// Overlay (mobile nav backdrop)
+.overlay {
+  width: 0;
+  height: 100vh;
+  height: 100dvh;
+  position: absolute;
+  z-index: 2;
+  transition: all $dur-slow linear;
+}
+
+// ======================
+// Main content area
+// ======================
+
+.panel__main-content {
+  padding: 0;
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  left: min($side-width, $max-side-width);
+  width: calc(100vw - min($side-width, $max-side-width));
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  // Disable smooth-scroll while programmatically scrolling to contact
+  &:not(.scrolling-to-contact) {
+    scroll-behavior: smooth;
+  }
+
+  @media (max-width: 768px) {
+    width: 100vw;
+    left: 0;
+  }
+
+  // Mobile hamburger button
+  .icon {
+    height: 38px;
+    width: 38px;
+    background-color: var(--glass-bg);
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    outline: none;
+    color: var(--accent);
+    @include position(fixed, $left: 16px, $bottom: 20px);
+    z-index: 2;
+
+    @media (min-width: 480px) and (max-width: 768px) {
+      @include position(fixed, $left: 35px, $top: 35px);
+    }
+    @media (min-width: 769px) {
+      display: none;
+    }
+
+    .fa-bars {
+      font-size: 1.5rem;
+    }
+  }
+}

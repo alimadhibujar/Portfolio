@@ -346,6 +346,288 @@
           </svg>
         </button>
 
+        <!-- NEW: FX / Shader Studio Control -->
+        <div class="fx-studio" id="fx-studio">
+          <button
+            id="fx-studio-toggle"
+            class="fx-studio__trigger"
+            type="button"
+            aria-label="Open FX & Shader Studio"
+            aria-expanded="false"
+            aria-controls="fx-studio-popover"
+            data-title="Cursor & Weather"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M12 3l1.9 5.8a2 2 0 001.3 1.3L21 12l-5.8 1.9a2 2 0 00-1.3 1.3L12 21l-1.9-5.8a2 2 0 00-1.3-1.3L3 12l5.8-1.9a2 2 0 001.3-1.3L12 3z"
+              />
+              <path d="M5 3v4M3 5h4M19 17v4M17 19h4" />
+            </svg>
+          </button>
+
+          <div
+            id="fx-studio-popover"
+            class="fx-studio__popover"
+            role="dialog"
+            aria-label="FX and Shader Studio Controls"
+            hidden
+          >
+            <div class="fx-studio__header">
+              <span class="fx-studio__title">FX / Shader Studio</span>
+              <span class="fx-studio__badge" id="fx-status-badge"
+                >WebGL Active</span
+              >
+            </div>
+
+            <!-- Ghost Cursor Toggle -->
+            <div class="fx-studio__row">
+              <label class="fx-studio__label" for="fx-ghost-toggle">
+                <span>Ghost Shader</span>
+                <small>Interactive GLSL cursor</small>
+              </label>
+              <input
+                type="checkbox"
+                id="fx-ghost-toggle"
+                class="fx-studio__switch"
+                data-title="Toggle Ghost Cursor"
+                checked
+              />
+            </div>
+
+            <!-- Ghost Shader Presets & Style -->
+            <div class="fx-studio__group" id="fx-ghost-controls">
+              <div class="fx-studio__subhead">
+                <span>Mood / Color Preset</span>
+                <div
+                  class="fx-studio__style-pills"
+                  role="group"
+                  aria-label="Shader Render Style"
+                >
+                  <button
+                    type="button"
+                    class="fx-style-btn is-active"
+                    data-style="glow"
+                    data-title="Soft bloom shader"
+                  >
+                    Glow
+                  </button>
+                  <button
+                    type="button"
+                    class="fx-style-btn"
+                    data-style="flat"
+                    data-title="Solid flat shader"
+                  >
+                    Flat
+                  </button>
+                </div>
+              </div>
+
+              <div
+                class="fx-studio__presets"
+                role="radiogroup"
+                aria-label="Ghost Cursor Mood Presets"
+              >
+                <button
+                  type="button"
+                  class="fx-preset is-active"
+                  data-preset="spirit"
+                  data-title="Spirit (Default)"
+                >
+                  <span
+                    class="fx-preset__swatch"
+                    style="--swatch-main: #faf5f5; --swatch-border: #3380b3"
+                  ></span>
+                  <span class="fx-preset__name">Spirit</span>
+                </button>
+                <button
+                  type="button"
+                  class="fx-preset"
+                  data-preset="aurora"
+                  data-title="Aurora (Blurple / Violet)"
+                >
+                  <span
+                    class="fx-preset__swatch"
+                    style="--swatch-main: #bfd1ff; --swatch-border: #6e48aa"
+                  ></span>
+                  <span class="fx-preset__name">Aurora</span>
+                </button>
+                <button
+                  type="button"
+                  class="fx-preset"
+                  data-preset="solar"
+                  data-title="Solar (Curious Gold)"
+                >
+                  <span
+                    class="fx-preset__swatch"
+                    style="--swatch-main: #ffd152; --swatch-border: #f25926"
+                  ></span>
+                  <span class="fx-preset__name">Solar</span>
+                </button>
+                <button
+                  type="button"
+                  class="fx-preset"
+                  data-preset="ember"
+                  data-title="Ember (Fierce Crimson)"
+                >
+                  <span
+                    class="fx-preset__swatch"
+                    style="--swatch-main: #ff6b59; --swatch-border: #d91f14"
+                  ></span>
+                  <span class="fx-preset__name">Ember</span>
+                </button>
+              </div>
+            </div>
+
+            <hr class="fx-studio__divider" />
+
+            <!-- Ambient Weather & Clouds Toggle -->
+            <div class="fx-studio__row">
+              <label class="fx-studio__label" for="fx-atmosphere-toggle">
+                <span>Weather &amp; Clouds</span>
+                <small id="fx-atmosphere-sublabel"
+                  >Snow &amp; drifting clouds</small
+                >
+              </label>
+              <input
+                type="checkbox"
+                id="fx-atmosphere-toggle"
+                class="fx-studio__switch"
+                data-title="Toggle Weather &amp; Clouds"
+                checked
+              />
+            </div>
+
+            <!-- Atmosphere Weather Presets & Wind Physics -->
+            <div class="fx-studio__group" id="fx-atmosphere-controls">
+              <div class="fx-studio__subhead">
+                <span>Biome / Wind</span>
+                <div
+                  class="fx-studio__style-pills"
+                  role="group"
+                  aria-label="Wind Physics Mode"
+                >
+                  <button
+                    type="button"
+                    class="fx-style-btn is-active"
+                    data-wind="calm"
+                    data-title="Gentle natural drift"
+                  >
+                    Calm
+                  </button>
+                  <button
+                    type="button"
+                    class="fx-style-btn"
+                    data-wind="gale"
+                    data-title="High wind &amp; fast clouds"
+                  >
+                    Gale
+                  </button>
+                  <button
+                    type="button"
+                    class="fx-style-btn"
+                    data-wind="vortex"
+                    data-title="Swirling cursor gravity"
+                  >
+                    Vortex
+                  </button>
+                </div>
+              </div>
+
+              <div
+                class="fx-studio__presets"
+                role="radiogroup"
+                aria-label="Atmosphere Weather Presets"
+              >
+                <button
+                  type="button"
+                  class="fx-preset is-active"
+                  data-weather="snow"
+                  data-title="Winter Snow (Hover to repulse, click to bubble)"
+                >
+                  <span
+                    class="fx-preset__swatch"
+                    style="--swatch-main: #e2e8f0; --swatch-border: #38bdf8"
+                  ></span>
+                  <span class="fx-preset__name">Snow</span>
+                </button>
+                <button
+                  type="button"
+                  class="fx-preset"
+                  data-weather="leaves"
+                  data-title="Autumn Leaves (Click anywhere to spawn falling leaves)"
+                >
+                  <span
+                    class="fx-preset__swatch"
+                    style="--swatch-main: #f59e0b; --swatch-border: #ea580c"
+                  ></span>
+                  <span class="fx-preset__name">Leaves</span>
+                </button>
+                <button
+                  type="button"
+                  class="fx-preset"
+                  data-weather="rain"
+                  data-title="Monsoon Rain (Umbrella cursor &amp; click for thunder flash &amp; sound)"
+                >
+                  <span
+                    class="fx-preset__swatch"
+                    style="--swatch-main: #38bdf8; --swatch-border: #6366f1"
+                  ></span>
+                  <span class="fx-preset__name">Rain</span>
+                </button>
+                <button
+                  type="button"
+                  class="fx-preset"
+                  data-weather="fireflies"
+                  data-title="Forest Fireflies (Hover to connect glowing threads)"
+                >
+                  <span
+                    class="fx-preset__swatch"
+                    style="--swatch-main: #fde047; --swatch-border: #a3e635"
+                  ></span>
+                  <span class="fx-preset__name">Fireflies</span>
+                </button>
+              </div>
+            </div>
+
+            <hr class="fx-studio__divider" />
+
+            <!-- Performance / Reduced Effects Switch -->
+            <div class="fx-studio__row">
+              <label class="fx-studio__label" for="fx-reduced-toggle">
+                <span>Reduced Effects</span>
+                <small>Eco GPU / low motion</small>
+              </label>
+              <input
+                type="checkbox"
+                id="fx-reduced-toggle"
+                class="fx-studio__switch"
+                data-title="Toggle Eco / Low Motion"
+              />
+            </div>
+
+            <!-- Optional Fine-Tune Shader Inspector (unlocks lil-gui) -->
+            <div class="fx-studio__footer">
+              <button
+                type="button"
+                id="fx-gui-toggle"
+                class="fx-studio__link-btn"
+                data-title="Open live shader controls"
+              >
+                <span>Fine-tune uniforms (lil-gui)</span>
+                <span aria-hidden="true">↗</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
         <!-- Home Section -->
 
         <section id="home" class="hidden">
@@ -359,6 +641,48 @@
 
           <div class="image-container">
             <canvas id="heroImage"></canvas>
+
+            <!-- NEW: Interactive Particle HUD below #heroImage -->
+            <div class="hero-fx-hud" aria-label="Portrait particle controls">
+              <div class="hero-fx-hints" id="hero-fx-hints">
+                <span class="hero-fx-pill" data-hint="hover">
+                  <i class="hero-fx-pill__dot"></i>Hover:
+                  <strong>Spotlight</strong>
+                </span>
+                <span class="hero-fx-sep" aria-hidden="true">·</span>
+                <span class="hero-fx-pill" data-hint="drag">
+                  <i class="hero-fx-pill__dot"></i>Drag: <strong>Vortex</strong>
+                </span>
+                <span class="hero-fx-sep" aria-hidden="true">·</span>
+                <span class="hero-fx-pill" data-hint="click">
+                  <i class="hero-fx-pill__dot"></i>Click:
+                  <strong>Ripple</strong>
+                </span>
+              </div>
+
+              <button
+                type="button"
+                id="hero-reassemble-btn"
+                class="hero-reassemble-btn"
+                aria-label="Reset and reassemble particle portrait"
+                title="Scatter & Reassemble Particles"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+                <span>Reassemble</span>
+              </button>
+            </div>
+
             <hr aria-hidden="true" />
           </div>
 
@@ -993,6 +1317,7 @@
     ></script>
     <script type="module" src="./JS/heroImage.js" defer></script>
     <script src="./JS/ghost-cursor.js" type="module" defer></script>
+    <script src="./JS/fx-studio.js" type="module" defer></script>
     <script src="./JS/theme-toggle.js" defer></script>
     <script src="./JS/clock.js" defer></script>
 

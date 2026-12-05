@@ -1,0 +1,185 @@
+// ======================
+// Global Reset & Base
+// ======================
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+}
+
+*::-webkit-scrollbar {
+  width: 15px;
+}
+*::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+  border-radius: 5px;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: 20px;
+  border: 3px solid var(--scrollbar-border);
+}
+
+*[data-title]::after {
+  display: block;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  content: attr(data-title);
+  font-size: clamp(12px, 1.1vw, 15px);
+  font-family: $font1;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  padding: 3px 10px;
+  // bottom: calc(100% + 8px);
+  left: 50%;
+  white-space: nowrap;
+  transform: translate(-50%, 6px) scale3d(0.2, 0.2, 1);
+  transition: all 0.35s $ease-soft;
+  line-height: initial;
+  border-radius: 100px;
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 4px 12px var(--glass-shadow);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 20;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+body {
+  margin: 0;
+  color: var(--text-primary);
+  font: #{$base-font-size} #{$font1};
+  display: flex;
+  min-height: 100dvh;
+  text-rendering: optimizeSpeed;
+  overflow: hidden;
+  background: var(--bg-primary);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+// ======================
+// Sections (generic)
+// ======================
+
+section {
+  min-height: clamp(500px, 85vh, 900px);
+  max-width: 958px;
+  margin: auto;
+  padding: 1em;
+  opacity: 1;
+  filter: blur(0);
+  transform: translateY(0px) scale(1);
+  will-change: transform, opacity;
+  transition:
+    opacity $dur-xl $ease-standard,
+    transform $dur-xl $ease-standard,
+    filter $dur-xl $ease-standard;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 800px auto 900px;
+
+  @media (min-width: 769px) and (max-width: 920px) {
+    padding: 1rem 1.25rem;
+  }
+}
+
+// Hidden Section Styles
+
+.hidden {
+  opacity: 0;
+  transform: translateY(-40px) scale(0.9);
+  filter: blur(3px);
+}
+
+// * ====================== Section header styling ====================== *
+
+h3 {
+  text-shadow: 2px 2px 4px var(--glass-shadow);
+  margin: 1rem 0;
+}
+
+// * ====================== About p & Contact p Bento Card Styles ====================== *
+
+p.bento-card {
+  position: relative;
+  z-index: 1;
+  margin: 1rem 0;
+  line-height: 1.5;
+  @include glass-panel;
+  border-radius: $radius-sm;
+  padding: 16px;
+  transition:
+    transform 0.35s $ease-soft,
+    background $dur-slow ease,
+    border-color $dur-slow ease,
+    box-shadow $dur-slow ease;
+
+  // Subtle glowing accent bar on the left side of each card
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 16px;
+    bottom: 16px;
+    width: 3px;
+    border-radius: 0 4px 4px 0;
+    background: linear-gradient(180deg, #6366f1, #8b5cf6, #ec4899);
+    opacity: 0.3;
+    transition:
+      opacity 0.35s ease,
+      top 0.35s ease,
+      bottom 0.35s ease;
+  }
+
+  &:hover {
+    z-index: 10; // Ensures certificate popup overlaps neighboring cards
+    transform: translateY(-3px);
+
+    &::before {
+      opacity: 1;
+      top: 8px;
+      bottom: 8px;
+    }
+  }
+
+  // Mini Header Label inside each card
+  .card-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #8b5cf6;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+}

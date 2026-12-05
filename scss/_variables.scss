@@ -176,6 +176,24 @@ html {
   --snow-filter: invert(0) brightness(0.8);
   --confetti-filter: none;
 
+  // Rain color in dark mode
+  --rain-filter: drop-shadow(0 1px 3px rgba(168, 192, 216, 0.2));
+  --rain-lightning: rgba(203, 219, 236, 0.28);
+  --rain-mist: 148, 170, 194;
+  --rain-tail: 148, 170, 194;
+  --rain-body: 168, 189, 210;
+  --rain-shoulder: 203, 219, 234;
+  --rain-head: 234, 242, 250;
+  --rain-glint: 244, 248, 252;
+  --rain-drip: 192, 210, 228;
+  --rain-splash: 196, 214, 232;
+  --rain-ripple: 172, 194, 216;
+  --rain-ripple-echo: 222, 234, 246;
+  --rain-canopy-inner: 176, 198, 220;
+  --rain-canopy-mid: 148, 174, 200;
+  --rain-canopy-outer: 216, 230, 244;
+  --rain-canopy-rim: 206, 222, 238;
+
   // Text
   --text-primary: #{$grey4};
   --text-secondary: #{$grey5};
@@ -240,6 +258,24 @@ html {
   --bg-button: #bfc5d2;
   --snow-filter: invert(0.2) brightness(1.1);
   --confetti-filter: invert(1);
+
+  // Rain color in light mode
+  --rain-filter: drop-shadow(0 1px 2px rgba(51, 65, 85, 0.12));
+  --rain-lightning: rgba(241, 245, 249, 0.45);
+  --rain-mist: 112, 128, 144;
+  --rain-tail: 126, 142, 158;
+  --rain-body: 100, 118, 136;
+  --rain-shoulder: 78, 96, 115;
+  --rain-head: 58, 74, 92;
+  --rain-glint: 232, 240, 248;
+  --rain-drip: 86, 104, 124;
+  --rain-splash: 92, 110, 130;
+  --rain-ripple: 88, 106, 126;
+  --rain-ripple-echo: 154, 170, 186;
+  --rain-canopy-inner: 116, 134, 152;
+  --rain-canopy-mid: 88, 106, 126;
+  --rain-canopy-outer: 64, 82, 102;
+  --rain-canopy-rim: 74, 92, 112;
 
   // Text
   --text-primary: #1a2744;

@@ -1,0 +1,79 @@
+// ======================
+// Theme-toggle button
+// ======================
+
+.theme-toggle {
+  position: fixed;
+  top: 20px;
+  right: 2.2rem;
+  z-index: 1000;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--bg-surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 6px 16px var(--glass-shadow);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition:
+    background 0.4s ease,
+    border-color 0.4s ease,
+    box-shadow 0.3s ease,
+    transform 0.2s ease;
+
+  svg {
+    width: 22px;
+    height: 22px;
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .theme-toggle__sun {
+    color: #fbbf24;
+    filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.4));
+  }
+
+  .theme-toggle__moon {
+    color: hsl(43, 96%, 56%);
+    filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.4));
+  }
+
+  &:hover {
+    transform: scale(1.08);
+    box-shadow: 0 6px 20px var(--glass-shadow);
+    border-color: var(--accent);
+    box-shadow: 0 6px 20px var(--glass-shadow);
+    svg {
+      transform: rotate(30deg);
+    }
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+
+  @media (max-width: 768px) {
+    top: 14px;
+    right: 14px;
+    width: 38px;
+    height: 38px;
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  &[data-title]::after {
+    top: calc(100% + 8px);
+    font-size: 11px;
+  }
+
+  &:hover::after {
+    opacity: 1;
+    transform: translate(-50%, 0) scale3d(1, 1, 1);
+  }
+}

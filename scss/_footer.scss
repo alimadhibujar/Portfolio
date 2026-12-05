@@ -1,0 +1,163 @@
+// ======================
+// Waves / Footer wrapper
+// ======================
+
+.waves {
+  position: relative;
+  width: 100%;
+  height: 15vh;
+  margin-bottom: -7px; // Fix safari gap
+  min-height: 100px;
+  max-height: 150px;
+
+  @media (min-width: 769px) and (max-width: 920px) {
+    height: 12vh;
+    min-height: 80px;
+    max-height: 120px;
+  }
+
+  .parallax > use {
+    fill: var(--footer-bg, rgb(51, 73, 119));
+    transition: fill $dur-slow ease;
+    animation: move-forever 25s cubic-bezier(0.55, 0.5, 0.45, 0.5) infinite;
+
+    &:nth-child(1) {
+      fill-opacity: 0.7;
+      animation-duration: 6s;
+      animation-delay: -2s;
+    }
+    &:nth-child(2) {
+      fill-opacity: 0.5;
+      animation-duration: 10s;
+      animation-delay: -3s;
+    }
+    &:nth-child(3) {
+      fill-opacity: 0.3;
+      animation-duration: 14s;
+      animation-delay: -4s;
+    }
+    &:nth-child(4) {
+      fill-opacity: 1;
+      animation-duration: 18s;
+      animation-delay: -5s;
+    }
+  }
+}
+
+@keyframes move-forever {
+  from {
+    transform: translate3d(-90px, 0, 0);
+  }
+  to {
+    transform: translate3d(85px, 0, 0);
+  }
+}
+
+.footer-wrapper {
+  position: relative;
+  z-index: 1;
+  margin-top: 0;
+}
+
+// ======================
+// Footer
+// ======================
+
+footer {
+  background-color: var(--footer-bg);
+  transition: background-color $dur-slow ease;
+  width: calc(100vw - min($side-width, $max-side-width));
+  position: relative;
+  z-index: 1;
+  padding: 10px 0 20px;
+
+  @media (max-width: 768px) {
+    width: 100%;
+    padding-bottom: calc(
+      70px + env(safe-area-inset-bottom)
+    ); // room for the button
+  }
+
+  // Floating Back-to-Top Button anchored on the wave crest
+  .back-to-top {
+    position: absolute;
+    bottom: 20px;
+    right: 2.2rem;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background-color: var(--glass-bg);
+    border: 2px solid var(--accent);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    text-decoration: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    transition:
+      transform 0.25s ease,
+      background-color 0.25s ease,
+      color 0.25s ease;
+    z-index: 200;
+
+    &:hover {
+      transform: translateY(-4px);
+      background-color: var(--accent);
+      color: var(--bg-surface);
+    }
+
+    &[data-title]::after {
+      bottom: calc(100% + 8px);
+    }
+
+    &:hover::after {
+      opacity: 1;
+      transform: translate(-50%, 0) scale3d(1, 1, 1);
+    }
+    @media (max-width: 768px) {
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      right: 16px;
+      width: 38px;
+      height: 38px;
+    }
+  }
+
+  .container {
+    font-size: 2.5rem;
+    font-family: $font2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    max-width: 758px;
+    margin: auto;
+    letter-spacing: 1.5px;
+    background-image: url("https://i.postimg.cc/nL4nH1vb/footer-Text.gif");
+    background-repeat: repeat;
+    background-position: center;
+    background-size: contain;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: hsla(197, 67%, 52%, 0.15);
+    filter: drop-shadow(-3px 3px 2px rgba(0, 0, 0, 0.35));
+
+    @media (max-width: 960px) {
+      font-size: 2rem;
+    }
+    @media (max-width: 767px) {
+      flex-direction: column;
+      width: 100%;
+      padding: 0;
+    }
+
+    div:first-of-type {
+      margin-right: 10px;
+    }
+
+    .copyright {
+      @media (max-width: 767px) {
+        margin-left: -20px;
+      }
+    }
+  }
+}

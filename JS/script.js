@@ -633,6 +633,7 @@ function closeProjectModal() {
       root.classList.remove("spa-transition");
       clearMorphName(thumb);
       clearMorphName(target);
+      modalMedia.innerHTML = "";
     });
   } else {
     hideModal();

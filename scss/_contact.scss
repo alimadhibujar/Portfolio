@@ -1,0 +1,592 @@
+// ======================
+// Contact section
+// ======================
+
+#contact {
+  min-height: auto;
+  position: relative;
+  overflow: visible;
+  padding-bottom: 2.5rem;
+
+  // Responsive adjustments for 769px - 920px so #contact stays high above svg.waves
+  @media (min-width: 769px) and (max-width: 920px) {
+    padding-top: 0;
+    padding-bottom: 1.5rem;
+
+    h3 {
+      margin: 0.5rem 0;
+    }
+
+    p.bento-card {
+      margin: 0.5rem 0 0.75rem;
+      padding: 12px 14px;
+    }
+  }
+
+  @media (min-width: 921px) and (max-width: 1024px) {
+    padding-top: 10px;
+    padding-bottom: 2rem;
+  }
+
+  .contact-wrapper {
+    @include flex-layout(
+      row,
+      $justify-content: space-between,
+      $align-items: flex-start
+    );
+    gap: 2rem;
+
+    @media (min-width: 769px) and (max-width: 920px) {
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 767px) {
+      @include flex-layout(column, $align-items: center);
+      width: 100%;
+    }
+  }
+
+  // ---- Contact form (left) ----
+
+  .form-horizontal {
+    flex-basis: 45%;
+    max-width: 400px;
+    width: 100%;
+    margin-top: 25px;
+    position: relative;
+
+    @media (min-width: 769px) and (max-width: 920px) {
+      flex-basis: 48%;
+      margin-top: 10px;
+    }
+
+    // ---- Field groups ----
+
+    .field-group {
+      position: relative;
+      margin-bottom: 25px;
+
+      @media (min-width: 769px) and (max-width: 920px) {
+        margin-bottom: 16px;
+      }
+    }
+
+    // ---- Shared field base (input + textarea) ----
+
+    input,
+    textarea {
+      width: 100%;
+      color: var(--text-primary);
+      background-color: var(--glass-bg);
+      // Wavy border size tracks the animation; height/width set per-element below
+      background-size:
+        1px calc(100% + 16px),
+        calc(100% + 16px) 1px,
+        1px calc(100% + 16px),
+        calc(100% + 16px) 1px;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      outline: none;
+      animation: borderAnimation 2s infinite linear;
+      animation-play-state: paused;
+
+      &:focus {
+        animation-play-state: running;
+        background-color: var(--input-focus-bg);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+      }
+
+      // Activate label animation and reveal it on focus / hover
+      &:focus + label {
+        animation-play-state: running;
+        opacity: 1;
+      }
+      &:hover + label {
+        opacity: 1;
+      }
+
+      // Filled state (value present)
+      &:not(:placeholder-shown) {
+        border: 1px solid var(--accent-purple);
+        background-color: var(--input-filled-bg);
+      }
+    }
+
+    // ---- Input-specific overrides ----
+
+    input {
+      height: 45px;
+      padding-left: 15px;
+      transition:
+        background-color 300ms linear,
+        box-shadow 300ms ease;
+    }
+
+    // ---- Textarea-specific overrides ----
+
+    textarea {
+      display: block;
+      padding: 10px 15px;
+      resize: vertical;
+      min-height: 100px;
+      transition:
+        opacity 200ms ease-in-out,
+        background-color 300ms linear,
+        box-shadow 300ms ease;
+
+      @media (min-width: 769px) and (max-width: 920px) {
+        min-height: 85px;
+      }
+    }
+
+    // Hide placeholder text (floating label acts as the visible placeholder)
+    ::placeholder {
+      color: transparent;
+    }
+
+    // ---- Floating label (default / idle state) ----
+
+    label {
+      position: absolute;
+      top: 12px;
+      left: 1.4rem;
+      font-size: 1rem;
+      color: var(--accent);
+      opacity: 0.65;
+      border-radius: 1rem;
+      padding: 0.1rem 0.5rem;
+      text-transform: uppercase;
+      pointer-events: none;
+      transition:
+        transform 200ms ease-in-out,
+        color 200ms ease-in-out,
+        opacity 200ms ease-in-out,
+        background-color 200ms ease-in-out;
+      // Label border runs the animation in reverse so it moves opposite the field
+      animation: borderAnimation 2s infinite linear reverse;
+      animation-play-state: paused;
+    }
+
+    // ---- Wavy animated border (applied to both fields and their labels) ----
+    // Uses the mixin from _variables.scss so the gradient definition lives in one place.
+
+    input,
+    textarea,
+    input:not(:placeholder-shown) + label,
+    input:focus + label,
+    textarea:not(:placeholder-shown) + label,
+    textarea:focus + label {
+      @include wavy-border-bg;
+    }
+
+    // ---- Floating label – focused state (accent colour border) ----
+
+    input:focus + label,
+    textarea:focus + label {
+      @include label-lifted(var(--accent));
+    }
+
+    // ---- Floating label – filled state (purple border signals "done") ----
+
+    input:not(:placeholder-shown) + label,
+    textarea:not(:placeholder-shown) + label {
+      @include label-lifted($purple);
+    }
+  }
+
+  // ---- Wavy border keyframes (shared by inputs, textarea, and labels) ----
+
+  @keyframes borderAnimation {
+    from {
+      background-position:
+        0 0,
+        -28px 0,
+        100% -28px,
+        0 100%;
+    }
+    to {
+      background-position:
+        0 -28px,
+        0 0,
+        100% 0,
+        -28px 100%;
+    }
+  }
+
+  // Letter-flying effect container
+  #keypress {
+    position: absolute;
+    bottom: 0;
+    left: 20%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+
+    @media (max-width: 767px) {
+      bottom: 20vh;
+      left: 30%;
+    }
+
+    > span {
+      animation: type 0.75s ease-out;
+    }
+  }
+
+  @keyframes type {
+    0% {
+      font-size: 20vh;
+      opacity: 1;
+      transform: translateY(12vh);
+      color: rgb(51, 73, 119);
+    }
+    100% {
+      font-size: 1em;
+      opacity: 0;
+      transform: translateY(-20vh);
+      color: $grey5;
+    }
+  }
+
+  // ---- Interactive Send Button with Takeoff State ----
+
+  .send-button {
+    margin-top: 5px;
+    height: 45px;
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    border-radius: 8px;
+    border: 1px solid var(--text-primary);
+    background-color: var(--bg-surface);
+    color: inherit;
+    cursor: pointer;
+    transition:
+      border-color $dur-fast ease-in-out,
+      background-color $dur-fast ease-in-out,
+      transform 0.15s ease;
+
+    &:active {
+      transform: scale(0.98);
+    }
+
+    &.is-sending i {
+      transform: translate3d(0, 0, 0);
+      animation: planeTakeoff 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    &.is-sent {
+      border-color: #2ecc71;
+      pointer-events: none;
+    }
+  }
+
+  @keyframes planeTakeoff {
+    0% {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    30% {
+      transform: translate3d(-12px, 6px, 0) scale(0.9);
+    }
+    100% {
+      transform: translate3d(160px, -60px, 0) scale(0.4);
+      opacity: 0;
+    }
+  }
+
+  .button {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .send-button i {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    left: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, $blurple, $purple);
+    color: $white;
+    border-radius: $radius-sm;
+    transition: transform $dur-fast ease-in-out;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .send-button:hover:not(.is-sending):not(.is-sent) i {
+    transform: translate3d(0, -100%, 0);
+  }
+
+  .send-text {
+    font:
+      400 15px "Lato",
+      sans-serif;
+    letter-spacing: 2px;
+  }
+
+  .form-status {
+    margin-top: 10px;
+    font-size: 0.85rem;
+    text-align: center;
+    min-height: 1.2em;
+    color: var(--accent);
+    opacity: 0;
+    transform: translateY(-4px);
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s ease;
+
+    &.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  // ---- Contact info & Status Cards (right) ----
+
+  .direct-contact-container {
+    flex-basis: 48%;
+    max-width: 420px;
+    width: 100%;
+    margin-top: 25px;
+
+    @media (min-width: 769px) and (max-width: 920px) {
+      flex-basis: 48%;
+      margin-top: 10px;
+    }
+  }
+
+  .availability-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    margin-bottom: 18px;
+    border-radius: 50px;
+    border: 1px solid var(--accent);
+    background-color: var(--glass-bg);
+    font-size: 0.85rem;
+
+    @media (min-width: 769px) and (max-width: 920px) {
+      flex-wrap: wrap;
+      border-radius: 16px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      gap: 6px 8px;
+      font-size: 0.8rem;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: #2ecc71;
+      box-shadow: 0 0 0 rgba(46, 204, 113, 0.6);
+      animation: statusPulse 2s infinite;
+      flex-shrink: 0;
+    }
+
+    .status-text {
+      color: var(--text-secondary);
+      flex-grow: 1;
+    }
+
+    .local-time {
+      position: relative;
+      font-weight: 600;
+      color: var(--accent);
+      padding-left: 10px;
+      border-left: 1px solid var(--accent);
+      cursor: default;
+
+      @media (min-width: 769px) and (max-width: 920px) {
+        border-left: none;
+        padding-left: 17px;
+        width: 100%;
+      }
+
+      &[data-title]::after {
+        bottom: calc(100% + 8px);
+      }
+      &:hover::after {
+        opacity: 1;
+        transform: translate(-50%, 0) scale3d(1, 1, 1);
+      }
+    }
+  }
+
+  @keyframes statusPulse {
+    0% {
+      box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.7);
+    }
+    70% {
+      box-shadow: 0 0 0 8px rgba(46, 204, 113, 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(46, 204, 113, 0);
+    }
+  }
+
+  .contact-list {
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    @media (min-width: 769px) and (max-width: 920px) {
+      gap: 10px;
+    }
+  }
+
+  .list-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(128, 128, 128, 0.2);
+    background-color: var(--glass-bg);
+    color: var(--accent);
+    transition:
+      transform 0.25s ease,
+      border-color 0.25s ease,
+      box-shadow 0.25s ease;
+
+    @media (min-width: 769px) and (max-width: 920px) {
+      padding: 10px 12px;
+      gap: 10px;
+    }
+
+    &:hover {
+      transform: translateX(6px);
+      border-color: var(--accent);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+      color: var(--text-primary);
+
+      .icon-box {
+        background-color: var(--accent);
+        color: var(--bg-surface);
+        transform: scale(1.06);
+      }
+    }
+  }
+
+  .icon-box {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1.1rem;
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease,
+      transform 0.25s ease;
+
+    @media (min-width: 769px) and (max-width: 920px) {
+      width: 34px;
+      height: 34px;
+      font-size: 1rem;
+    }
+  }
+
+  .contact-details {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    min-width: 0;
+
+    .contact-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      opacity: 0.65;
+      margin-bottom: 3px;
+    }
+  }
+
+  .contact-text,
+  .contact-text a {
+    color: var(--accent);
+    text-decoration: none;
+    transition-duration: 0.25s;
+    font-size: 0.95rem;
+
+    @media (min-width: 769px) and (max-width: 920px) {
+      font-size: 0.85rem;
+    }
+
+    &:hover {
+      color: var(--text-primary);
+    }
+  }
+
+  .contact-text {
+    border-bottom: 1px dashed var(--accent);
+    align-self: flex-start;
+    padding-bottom: 2px;
+
+    &:hover {
+      border-bottom: 2px dashed var(--text-primary);
+    }
+  }
+
+  .contact-text a,
+  .contact-text.place {
+    position: relative;
+    display: inline-block;
+    line-height: normal;
+
+    &[data-title]::after {
+      bottom: calc(100% + 8px);
+    }
+
+    &:hover::after {
+      opacity: 1;
+      transform: translate(-50%, 0) scale3d(1, 1, 1);
+    }
+  }
+
+  .copy-btn {
+    position: relative;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--accent);
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+      color 0.2s ease,
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+
+    &:hover {
+      color: var(--text-primary);
+      border-color: var(--accent);
+      background-color: var(--input-focus-bg);
+    }
+
+    &[data-title]::after {
+      bottom: calc(100% + 8px);
+    }
+
+    &:hover::after {
+      opacity: 1;
+      transform: translate(-50%, 0) scale3d(1, 1, 1);
+    }
+  }
+}

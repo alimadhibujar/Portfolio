@@ -1,0 +1,539 @@
+// ======================
+// Projects section
+// ======================
+
+#projects {
+  --cube-size: clamp(200px, 21vw, 280px);
+  --cube-half: calc(var(--cube-size) / 2);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.25rem;
+
+  .projects-header {
+    @include flex-layout(
+      row,
+      $justify-content: space-between,
+      $align-items: center
+    );
+    flex-wrap: wrap;
+    gap: 12px;
+
+    h3 {
+      margin: 0;
+    }
+
+    @media (max-width: 767px) {
+      .projects-controls {
+        display: none;
+      }
+    }
+  }
+
+  .cube-auto-btn {
+    @include glass-panel(10px);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background $dur-fast ease,
+      border-color $dur-fast ease,
+      transform $dur-fast ease;
+
+    i {
+      color: var(--accent);
+      font-size: 0.75rem;
+    }
+
+    &.is-playing {
+      border-color: rgba($blurple, 0.55);
+    }
+
+    &:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+    }
+  }
+
+  // Cube Auto Button Tooltip
+
+  .cube-auto-btn[data-title]::after {
+    // ---Other Tooltip properties Global Reset *[data-title]::after --//
+    bottom: calc(100% + 8px);
+  }
+
+  .cube-auto-btn:hover[data-title]::after,
+  .cube-auto-btn:focus-visible[data-title]::after {
+    opacity: 1;
+    transform: translate(-50%, 0) scale3d(1, 1, 1);
+  }
+
+  // Quick-Snap Project Dock
+  .projects-dock {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 6px;
+    border-radius: $radius-lg;
+    @include glass-panel(12px);
+
+    @media (max-width: 600px) {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    .dock-pill {
+      flex: 1 1 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: $radius-md;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: clamp(0.78rem, 1.1vw, 0.92rem);
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition:
+        background $dur-fast ease,
+        color $dur-fast ease,
+        border-color $dur-fast ease,
+        transform $dur-fast ease;
+
+      &__num {
+        font-size: 0.72rem;
+        padding: 2px 6px;
+        border-radius: 999px;
+        background: rgba($blurple, 0.14);
+        color: var(--accent);
+      }
+
+      &:hover {
+        color: var(--text-primary);
+        background: rgba($blurple, 0.1);
+      }
+
+      &.active {
+        color: $white;
+        background: linear-gradient(
+          135deg,
+          rgba($blurple, 0.85),
+          rgba($purple, 0.85)
+        );
+        border-color: rgba($white, 0.2);
+        box-shadow: 0 4px 14px rgba($blurple, 0.35);
+
+        .dock-pill__num {
+          background: rgba($white, 0.2);
+          color: $white;
+        }
+      }
+    }
+  }
+
+  // 2-Column Stage
+  .projects-stage {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    align-items: center;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+    margin-top: 0.5rem;
+
+    @media (max-width: 920px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .projects-arena {
+    @include flex-layout(
+      column,
+      $justify-content: center,
+      $align-items: center
+    );
+    position: relative;
+    min-height: calc(var(--cube-size) + 110px);
+    user-select: none;
+
+    .arena-hint {
+      margin: 2rem 0 0;
+      padding: 5px;
+      font-size: clamp(0.78rem, 1.1vw, 0.92rem);
+      color: var(--text-secondary);
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--glass-bg);
+      border-radius: $radius-sm;
+    }
+  }
+
+  // Desktop 3-D cube wrapper
+  #wrapD3Cube {
+    width: var(--cube-size);
+    height: var(--cube-size);
+    margin: 24px auto 16px;
+    perspective: 1100px;
+    position: relative;
+    cursor: grab;
+    touch-action: none;
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    @media (max-width: 767px) {
+      display: none;
+    }
+  }
+
+  #D3Cube {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    will-change: transform;
+    transform: rotateX(-22deg) rotateY(-38deg) rotateZ(0deg);
+    transition: transform 850ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    &.is-dragging {
+      transition: none !important;
+    }
+
+    a {
+      position: absolute;
+      inset: 0;
+      width: var(--cube-size);
+      height: var(--cube-size);
+      overflow: hidden;
+      border-radius: 6px;
+      border: 1px solid rgba($white, 0.22);
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.35);
+      backface-visibility: visible;
+
+      .cube-face-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        background: rgba(10, 14, 26, 0.72);
+        color: $white;
+        border: 1px solid rgba($white, 0.2);
+        backdrop-filter: blur(6px);
+      }
+
+      // Cube face tooltip
+
+      &::after {
+        //--Other Tooltip properties Global Reset *[data-title]::after--//
+        bottom: 14px;
+        transform: translate(-50%, 10px) scale3d(0.85, 0.85, 1);
+      }
+
+      &:hover::after {
+        opacity: 1;
+        transform: translate(-50%, 0) scale3d(1, 1, 1);
+      }
+    }
+  }
+
+  // 3D Floor Glow Pedestal beneath the cube
+  .cube-pedestal {
+    position: absolute;
+    bottom: -36px;
+    left: 50%;
+    width: calc(var(--cube-size) * 0.95);
+    height: 36px;
+    transform: translateX(-50%);
+    background: radial-gradient(
+      ellipse at center,
+      rgba($blurple, 0.42) 0%,
+      rgba($purple, 0.2) 45%,
+      transparent 75%
+    );
+    filter: blur(10px);
+    pointer-events: none;
+  }
+
+  // Cube faces using dynamic --cube-half
+  #side1 {
+    transform: rotateX(90deg) translateZ(var(--cube-half));
+    background: url(img/Gallery-of-Pets.webp) center / cover;
+  }
+  #side2 {
+    transform: rotateY(-90deg) translateZ(var(--cube-half));
+    background: url(img/reactGame.webp) 50% 50% / cover;
+  }
+  #side3 {
+    transform: translateZ(var(--cube-half));
+    background: url(img/Tetris-Game.webp) 50% 100% / cover;
+  }
+  #side4 {
+    transform: rotateY(90deg) translateZ(var(--cube-half));
+    background: url(img/tikTok.webp) center / cover;
+  }
+  #side5 {
+    transform: rotateY(180deg) translateZ(var(--cube-half));
+    background: url(img/Photo-Gallery.webp) center / cover;
+  }
+  #side6 {
+    transform: rotateX(-90deg) translateZ(var(--cube-half));
+    background:
+      radial-gradient(
+        circle at center,
+        rgba($blurple, 0.35),
+        rgba($blue, 0.92)
+      ),
+      repeating-linear-gradient(
+        45deg,
+        rgba($white, 0.05) 0 2px,
+        transparent 2px 10px
+      );
+    pointer-events: none;
+  }
+
+  // Mobile Swiper (cleanly centered inside .projects-arena)
+  .swiper-container {
+    position: relative;
+    width: min(300px, 78vw);
+    height: min(300px, 78vw);
+    margin: 10px auto;
+
+    @media (min-width: 768px) {
+      display: none;
+    }
+
+    .swiper-slide {
+      background-position: center;
+      background-size: cover;
+      border-radius: $radius-sm;
+      border: 1px solid var(--glass-border);
+
+      a {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+    }
+  }
+
+  // Glassmorphic Project HUD Card
+  .project-hud {
+    @include glass-panel(18px, 140%);
+    border-radius: $radius-lg;
+    padding: clamp(1.1rem, 2.2vw, 1.6rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    position: relative;
+    transition:
+      transform $dur-mid $ease-soft,
+      box-shadow $dur-mid $ease-soft;
+
+    // Subtle top accent bar
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-purple));
+    }
+
+    &__top {
+      @include flex-layout(
+        row,
+        $justify-content: space-between,
+        $align-items: center
+      );
+    }
+
+    &__index {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba($blurple, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba($blurple, 0.3);
+    }
+
+    &__nav {
+      display: inline-flex;
+      gap: 6px;
+
+      .hud-nav-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: $radius-sm;
+        border: 1px solid var(--glass-border);
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        transition:
+          background $dur-fast ease,
+          color $dur-fast ease,
+          transform $dur-fast ease;
+
+        &:hover {
+          background: var(--accent);
+          color: $white;
+          transform: translateY(-1px);
+        }
+
+        // Tooltip for prev-next button
+
+        &[data-title]::after {
+          //--Other Tooltip properties Global Reset *[data-title]::after--//
+          bottom: calc(100% + 8px);
+        }
+
+        &:hover[data-title]::after,
+        &:focus-visible[data-title]::after {
+          opacity: 1;
+          transform: translate(-50%, 0) scale3d(1, 1, 1);
+        }
+      }
+    }
+
+    &__title {
+      margin: 0.15rem 0 0;
+      font-size: clamp(1.25rem, 2vw, 1.6rem);
+      color: var(--text-primary);
+
+      @media (max-width: 767px) {
+        min-height: 2.5em; // Accommodates 2-line titles without jumping
+        display: flex;
+        align-items: center;
+      }
+    }
+
+    &__desc {
+      margin: 0;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      min-height: 3.1em;
+
+      @media (max-width: 767px) {
+        min-height: 4.65em; // Accommodates 3 lines on narrow screens
+      }
+    }
+
+    &__tech {
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 7px;
+      margin: 4px 0;
+
+      @media (max-width: 767px) {
+        min-height: 68px; // Accommodates 2 rows of chips without jumping
+      }
+
+      .tech-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba($blurple, 0.14);
+        color: var(--text-primary);
+        border: 1px solid rgba($blurple, 0.32);
+        font-size: 0.8rem;
+
+        .fa {
+          color: var(--accent);
+        }
+      }
+    }
+
+    &__actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+
+      .hud-btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border-radius: $radius-md;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          transform $dur-fast ease,
+          background $dur-fast ease,
+          border-color $dur-fast ease,
+          box-shadow $dur-fast ease;
+
+        // live and source code Button Tooltip matching _clock.scss style
+
+        &[data-title]::after {
+          // ---Other Tooltip proper Global Reset *[data-title]::after --//
+          bottom: calc(100% + 8px);
+        }
+
+        &:hover[data-title]::after,
+        &:focus-visible[data-title]::after {
+          opacity: 1;
+          transform: translate(-50%, 0) scale3d(1, 1, 1);
+        }
+
+        &--primary {
+          flex: 1;
+          padding: 10px 16px;
+          border: 1px solid rgba($blurple, 0.6);
+          background: linear-gradient(135deg, $blurple, $purple);
+          color: $white;
+          box-shadow: 0 6px 18px rgba($blurple, 0.32);
+
+          &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba($blurple, 0.45);
+          }
+        }
+
+        &--icon {
+          width: 40px;
+          height: 40px;
+          border: 1px solid var(--glass-border);
+          background: var(--bg-surface);
+          color: var(--text-primary);
+
+          &:hover {
+            background: rgba($blurple, 0.2);
+            border-color: var(--accent);
+            color: var(--accent);
+            transform: translateY(-2px);
+          }
+        }
+      }
+    }
+  }
+}

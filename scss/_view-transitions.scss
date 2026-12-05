@@ -1,0 +1,99 @@
+// ======================
+// View Transitions
+// ======================
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+::view-transition-group(root) {
+  animation-duration: 0.5s;
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.8s;
+  animation-timing-function: $ease-soft;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.6s;
+}
+
+::view-transition-old(root) {
+  animation-name: fade-out;
+}
+::view-transition-new(root) {
+  animation-name: fade-in;
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+// Named transition groups for cross-page (MPA) transitions
+// not interfering with modal and toggle theme transitions
+html:not(.spa-transition) {
+  .panel__main-side {
+    view-transition-name: sidebar;
+  }
+  .panel__main-content {
+    view-transition-name: main-content;
+  }
+  .image-container {
+    view-transition-name: imageProfile;
+  }
+  #name-title {
+    view-transition-name: title;
+  }
+}
+.modal__media img {
+  view-transition-name: none;
+} // overridden by JS
+
+::view-transition-group(imageProfile) {
+  animation-duration: 0.7s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+::view-transition-group(title) {
+  animation-duration: 1s;
+  animation-timing-function: $ease-soft;
+}
+
+// Project thumbnail <-> modal image expansion.
+// The transition names are generated per project in JS (`project-<id>-thumb`),
+// and pseudo-element arguments can't match attributes or partial names, so JS
+// also sets `view-transition-class: project-thumb` and we target that class.
+::view-transition-group(*.project-thumb) {
+  animation-duration: 0.7s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+// The thumbnail and the modal media have different aspect ratios, so make both
+// snapshots fill the animating group (cropped) instead of keeping their own.
+::view-transition-old(*.project-thumb),
+::view-transition-new(*.project-thumb) {
+  height: 100%;
+  object-fit: cover;
+}
