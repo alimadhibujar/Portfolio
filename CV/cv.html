@@ -9,11 +9,14 @@
     <script>
       (function () {
         try {
-          var t = localStorage.getItem("theme");
+          var t = localStorage.getItem("theme-preference");
           var dark = t
             ? t === "dark"
             : window.matchMedia("(prefers-color-scheme: dark)").matches;
-          document.documentElement.classList.toggle("dark-mode", dark);
+          document.documentElement.setAttribute(
+            "data-theme",
+            dark ? "dark" : "light",
+          );
         } catch (e) {}
       })();
     </script>

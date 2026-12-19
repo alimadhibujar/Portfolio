@@ -371,9 +371,9 @@ async function downloadPDF() {
   }
 }
 
-// Theme Management
+// Theme Management (synced with Portfolio via localStorage["theme-preference"] and data-theme)
 function isDarkModeActive() {
-  return document.documentElement.classList.contains("dark-mode");
+  return document.documentElement.getAttribute("data-theme") === "dark";
 }
 
 function updateThemeUI() {
@@ -395,12 +395,12 @@ function initThemeToggle() {
   if (!themeToggle) return;
 
   themeToggle.addEventListener("click", () => {
-    const isDark = !isDarkModeActive();
+    const nextTheme = isDarkModeActive() ? "light" : "dark";
 
     const applyTheme = () => {
-      document.documentElement.classList.toggle("dark-mode", isDark);
+      document.documentElement.setAttribute("data-theme", nextTheme);
       try {
-        localStorage.setItem("theme", isDark ? "dark" : "light");
+        localStorage.setItem("theme-preference", nextTheme);
       } catch (e) {}
       updateThemeUI();
     };
