@@ -778,9 +778,61 @@ section {
   margin-bottom: 10px;
   transition: transform 0.3s ease;
 }
-
 section:hover {
   transform: translateX(5px);
+}
+
+/* Steady section hover: subtle left accent bar + heading tint (no layout shift) */
+.main-content section {
+  position: relative;
+}
+
+.main-content section::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  border-radius: 99px;
+  background: linear-gradient(
+    180deg,
+    var(--primary-color),
+    var(--accent-color)
+  );
+  opacity: 0;
+  transform: scaleY(0.35);
+  transform-origin: top center;
+  transition:
+    opacity 0.25s ease,
+    transform 0.3s var(--ease-out-3);
+  pointer-events: none;
+}
+
+.main-content section > h2 {
+  transition:
+    color 0.25s ease,
+    border-bottom-color 0.25s ease;
+}
+
+@media (hover: hover) {
+  .main-content section:hover::before {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+
+  .main-content section:hover > h2 {
+    color: color-mix(
+      in srgb,
+      var(--primary-color) 65%,
+      var(--accent-color) 35%
+    );
+    border-bottom-color: color-mix(
+      in srgb,
+      var(--primary-color) 65%,
+      var(--accent-color) 35%
+    );
+  }
 }
 
 /* Reveal-on-scroll micro animation for sections */
@@ -1464,6 +1516,10 @@ html.spa-transition::view-transition-old(root) #theme-toggle svg {
     padding: 16px;
   }
 
+  .main-content section::before {
+    left: -10px;
+  }
+
   .main-content header h1 {
     font-size: 1.5em;
   }
@@ -1579,7 +1635,8 @@ html.spa-transition::view-transition-old(root) #theme-toggle svg {
   .loading-overlay,
   .tooltip,
   .container::before,
-  .container::after {
+  .container::after,
+  .main-content section::before {
     display: none !important;
   }
 
@@ -1693,6 +1750,119 @@ html.spa-transition::view-transition-old(root) #theme-toggle svg {
     display: block !important;
     margin-top: 10px !important;
   }
+}
+
+/* ============================================================
+   PDF Export Layout (Matches @media print A4 Layout & Spacing)
+   Toggled on <body> during html2pdf generation while keeping
+   theme colors managed explicitly in cv.js for html2canvas.
+   ============================================================ */
+body.pdf-export .copy-btn,
+body.pdf-export .tooltip,
+body.pdf-export .cert-preview,
+body.pdf-export .container::before,
+body.pdf-export .container::after,
+body.pdf-export .main-content section::before {
+  display: none !important;
+}
+
+body.pdf-export a::after {
+  content: none !important;
+}
+
+body.pdf-export .container {
+  display: grid !important;
+  grid-template-columns: 30% 70% !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 12.5px !important;
+  line-height: 1.45 !important;
+  box-shadow: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.pdf-export .sidebar {
+  padding: 15px !important;
+  border-bottom: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.pdf-export .profile-image {
+  width: 100% !important;
+  max-width: 180px !important;
+  display: block !important;
+  margin: 0 auto 12px auto !important;
+  animation: none !important;
+}
+
+body.pdf-export .main-content {
+  padding: 10px 20px !important;
+}
+
+body.pdf-export .main-content header {
+  padding: 12px 15px !important;
+  border-radius: 5px !important;
+  animation: none !important;
+}
+
+body.pdf-export .main-content header h1 {
+  font-size: 1.8em !important;
+  color: #ffffff !important;
+}
+
+body.pdf-export .main-content header p {
+  color: #e0e0e0 !important;
+  margin: 4px 0 !important;
+}
+
+body.pdf-export .row {
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+}
+
+body.pdf-export .row .date-range {
+  margin-left: auto !important;
+}
+
+body.pdf-export .contact-list li,
+body.pdf-export .skills-list > li,
+body.pdf-export .languages-list li,
+body.pdf-export .project-list > li,
+body.pdf-export .personal-skills ul > li {
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+body.pdf-export .tech-badges {
+  opacity: 1 !important;
+  background-color: transparent !important;
+}
+
+body.pdf-export .cv-reveal,
+body.pdf-export .cv-reveal.is-hidden {
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+  transition: none !important;
+}
+
+body.pdf-export section,
+body.pdf-export .work-experience-item,
+body.pdf-export .education-item {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+body.pdf-export .qr-section {
+  display: block !important;
+  margin-top: 10px !important;
 }
 
 /* ============================================================
