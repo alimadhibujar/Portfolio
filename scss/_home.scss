@@ -58,9 +58,7 @@
     @include flex-layout(column, flex-end, $align-items: center);
     position: relative;
     width: 100%;
-    max-width: 100%;
     max-height: 478px;
-    height: auto;
     aspect-ratio: 16 / 9;
     overflow-x: clip;
 
@@ -73,17 +71,30 @@
   }
 
   #heroImage {
+    @include position(absolute, $left: 50%, $top: 50%);
+    transform: translate(-50%, -50%);
     width: 100%;
     height: 100%;
     filter: var(--hero-image-filter);
-    will-change: filter;
-    @include position(absolute, $left: 50%, $top: 50%);
-    transform: translate(-50%, -50%);
     transition: filter 0.3s ease-in-out;
+    will-change: filter;
     cursor: grab;
+    outline: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+
+    // Keep vertical scrolling on mobile; horizontal drags drive the vortex.
+    touch-action: pan-y pinch-zoom;
 
     &:active {
       cursor: grabbing;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 5px;
+      border-radius: 16px;
     }
   }
 
@@ -163,39 +174,65 @@
   }
 }
 
-
 // ======================
-// Hero Image Interactive Hint Pills & Reassemble Button
+// Hero FX HUD
 // ======================
 .hero-fx-hud {
   @include flex-layout(row, center, center);
+  position: relative;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 6px;
   z-index: 5;
   pointer-events: auto;
   user-select: none;
+
+  &:hover .hero-fx-hints:not(.is-dismissed) {
+    border-color: color-mix(in srgb, var(--accent) 75%, transparent);
+  }
+
+  @media (max-width: 768px) {
+    gap: 6px;
+    margin-top: 10px;
+  }
 }
 
+// ======================
+// Interaction hints
+// ======================
 .hero-fx-hints {
   @include flex-layout(row, center, center);
+  @include glass-panel(12px, 120%);
   flex-wrap: wrap;
   gap: 6px;
   padding: 5px 12px;
   border-radius: 999px;
-  @include glass-panel(12px, 120%);
   font-family: $font1;
   font-size: clamp(0.68rem, 0.9vw, 0.78rem);
   color: var(--text-secondary);
   transition:
-    opacity $dur-slow $ease-soft,
-    transform $dur-slow $ease-soft,
-    max-width $dur-slow $ease-soft;
+    opacity 0.4s ease,
+    transform 0.4s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
 
   &.is-dismissed {
     opacity: 0;
     transform: translateY(6px) scale(0.95);
     pointer-events: none;
+  }
+
+  @media (max-width: 768px) {
+    gap: 5px;
+    padding: 6px 10px;
+    font-size: 0.68rem;
+  }
+
+  @media (max-width: 480px) {
+    max-width: 100%;
+    gap: 5px 8px;
+    padding: 7px 10px;
+    border-radius: 15px;
   }
 }
 
@@ -203,9 +240,8 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  transition:
-    color $dur-fast $ease-standard,
-    transform $dur-fast $ease-standard;
+  white-space: nowrap;
+  transition: color $dur-fast $ease-standard;
 
   strong {
     color: var(--text-primary);
@@ -213,6 +249,7 @@
   }
 
   &__dot {
+    flex-shrink: 0;
     width: 6px;
     height: 6px;
     border-radius: 50%;
@@ -227,29 +264,58 @@
   &.is-triggered {
     color: var(--accent);
 
+    strong {
+      color: var(--accent);
+    }
+
     .hero-fx-pill__dot {
       background: #34d399;
       transform: scale(1.35);
+      box-shadow:
+        0 0 5px rgba(52, 211, 153, 0.65),
+        0 0 11px rgba(52, 211, 153, 0.3);
+    }
+  }
+
+  @media (max-width: 768px) {
+    gap: 4px;
+
+    &__dot {
+      width: 5px;
+      height: 5px;
     }
   }
 }
 
 .hero-fx-sep {
   opacity: 0.4;
+
+  @media (max-width: 480px) {
+    display: none;
+  }
 }
 
+// ======================
+// Reassemble and Morph buttons
+// (the Morph button has both classes)
+// ======================
 .hero-reassemble-btn {
+  @include glass-panel(12px, 120%);
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   padding: 5px 12px;
   border-radius: 999px;
-  @include glass-panel(12px, 120%);
   color: var(--text-primary);
   font-family: $font1;
   font-size: clamp(0.68rem, 0.9vw, 0.78rem);
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   transition:
     border-color $dur-fast $ease-standard,
     color $dur-fast $ease-standard,
@@ -263,16 +329,139 @@
     transition: transform 0.5s $ease-bouncy;
   }
 
+  // Subtle reflection on hover.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    transform: translateX(-140%);
+    background: linear-gradient(
+      110deg,
+      transparent 20%,
+      rgba(255, 255, 255, 0.12) 50%,
+      transparent 80%
+    );
+    transition: transform 0.65s ease;
+  }
+
   &:hover {
-    border-color: var(--accent);
     transform: translateY(-1px);
 
     svg {
       transform: rotate(-180deg);
     }
+
+    &::after {
+      transform: translateX(140%);
+    }
+  }
+
+  &:hover:not(:disabled) {
+    border-color: var(--accent);
+    box-shadow: 0 3px 14px color-mix(in srgb, var(--accent) 16%, transparent);
   }
 
   &:active {
     transform: scale(0.95);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  &:disabled {
+    opacity: 0.48;
+    cursor: default;
+    pointer-events: none;
+    transform: none;
+  }
+
+  &.is-assembling {
+    opacity: 0.75;
+
+    svg {
+      animation: hero-reassemble-spin 1.3s linear infinite;
+    }
+  }
+
+  @media (max-width: 768px) {
+    min-height: 34px;
+    padding: 7px 13px;
+    font-size: 0.72rem;
+  }
+
+  @media (max-width: 480px) {
+    min-height: 36px;
+  }
+
+  @media (hover: none) and (pointer: coarse) {
+    min-height: 40px;
+
+    &:hover {
+      transform: none;
+    }
+
+    &:active {
+      transform: scale(0.96);
+    }
+  }
+}
+
+.hero-morph-btn {
+  svg {
+    transition:
+      transform 0.55s $ease-bouncy,
+      color 0.3s ease;
+  }
+
+  &:hover:not(:disabled) svg {
+    transform: rotate(90deg) scale(1.15);
+  }
+
+  &.is-active {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 15%, transparent);
+
+    svg {
+      transform: rotate(45deg);
+    }
+
+    &:hover svg {
+      transform: rotate(135deg);
+    }
+  }
+}
+
+@keyframes hero-reassemble-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+// ======================
+// Reduced motion
+// ======================
+@media (prefers-reduced-motion: reduce) {
+  #heroImage,
+  .hero-fx-hints,
+  .hero-fx-pill,
+  .hero-fx-pill__dot,
+  .hero-reassemble-btn,
+  .hero-reassemble-btn svg {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .hero-reassemble-btn::after {
+    display: none;
   }
 }
